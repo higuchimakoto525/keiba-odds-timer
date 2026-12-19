@@ -26,6 +26,10 @@ jobs:
     timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
+      - name: Check race list
+        env:
+          DATE: ${{ github.event.inputs.date }}
+        run: python3 -c "import os,timer,datetime as d; print(timer.race_list(os.environ.get('DATE') or timer.now().strftime('%Y%m%d'))[:3])"
       - name: Record
         env:
           DATE: ${{ github.event.inputs.date }}
