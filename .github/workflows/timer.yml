@@ -1,0 +1,36 @@
+name: odds timer
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '日付 YYYYMMDD（空なら今日）'
+        required: false
+        default: ''
+  schedule:
+    - cron: '20 0 * * 0,6'   # 土日 9:20 JST
+    - cron: '50 1 * * 0,6'   # 予備 10:50 JST（動いていれば順番待ちの後すぐ終わる）
+    - cron: '50 3 * * 0,6'   # 予備 12:50 JST
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: timer
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record
+        env:
+          DATE: ${{ github.event.inputs.date }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "timer-bot"
+          git config user.email "timer-bot@users.noreply.github.com"
+          python3 -u timer.py
