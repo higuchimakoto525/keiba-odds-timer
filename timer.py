@@ -33,7 +33,7 @@ def fetch(url, ref="https://race.netkeiba.com/"):
 
 def odds_url(rid, t):
     return ("https://race.netkeiba.com/api/api_get_jra_odds.html?pid=api_get_jra_odds"
-            f"&input=UTF-8&output=json&race_id={rid}&type={t}&action=init&sort=odds&compress=0&_={int(time.time()*1000)}")
+            f"&input=UTF-8&output=json&race_id={rid}&type={t}&action=update&sort=odds&compress=0&_={int(time.time()*1000)}")
 
 
 def race_list(date):
