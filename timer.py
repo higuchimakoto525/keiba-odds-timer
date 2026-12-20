@@ -33,7 +33,7 @@ def fetch(url, ref="https://race.netkeiba.com/"):
 
 def odds_url(rid, t):
     return ("https://race.netkeiba.com/api/api_get_jra_odds.html?pid=api_get_jra_odds"
-            f"&input=UTF-8&output=json&race_id={rid}&type={t}&action=init&sort=odds&compress=0")
+            f"&input=UTF-8&output=json&race_id={rid}&type={t}&action=init&sort=odds&compress=0&_={int(time.time()*1000)}")
 
 
 def race_list(date):
@@ -103,10 +103,12 @@ def main():
             s, b = fetch(odds_url(rid, t), ref); files[f"{name}.json"] = b
         if label == "final":
             s, b = fetch(f"https://race.netkeiba.com/race/result.html?race_id={rid}"); files["result.html"] = b
-        files["meta.json"] = json.dumps({"rid": rid, "label": label, "planned": at.isoformat(), "fetched": t0.isoformat(),
+        try: odt = (json.loads(files["tansho.json"] or b"{}").get("data") or {}).get("official_datetime", "")
+        except Exception: odt = ""
+        files["meta.json"] = json.dumps({"rid": rid, "label": label, "planned": at.isoformat(), "fetched": t0.isoformat(), "official": odt,
                                          "sizes": {k: len(v) for k, v in files.items()}}).encode()
         store(date, rid, label, files)
-        print(f"ok {rid} {label} planned={at:%H:%M} fetched={t0:%H:%M:%S} tan={len(files['tansho.json'])}B", flush=True)
+        print(f"ok {rid} {label} planned={at:%H:%M} fetched={t0:%H:%M:%S} official={odt}", flush=True)
     print("all done", flush=True)
 
 
