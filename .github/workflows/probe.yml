@@ -1,0 +1,18 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'PY'
+          import urllib.request,json,time
+          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+          for rid in ["202609050609","202606050609","202607040610"]:
+            for act in ["init","update"]:
+              u=f"https://race.netkeiba.com/api/api_get_jra_odds.html?pid=api_get_jra_odds&input=UTF-8&output=json&race_id={rid}&type=1&action={act}&sort=odds&compress=0&_={int(time.time()*1000)}"
+              r=urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":UA,"Referer":f"https://race.netkeiba.com/odds/index.html?race_id={rid}"}),timeout=20)
+              j=json.loads(r.read()); d=j.get("data") or {}
+              print(rid,act,j.get("status"),d.get("official_datetime") if isinstance(d,dict) else type(d), "cache:",r.headers.get("Cache-Control"),r.headers.get("Age"),r.headers.get("X-Cache"))
+              time.sleep(1)
+          PY
