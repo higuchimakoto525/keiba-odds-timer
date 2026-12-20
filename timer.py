@@ -8,7 +8,8 @@ import datetime as dt, gzip, io, json, os, re, subprocess, sys, tarfile, time, u
 JST = dt.timezone(dt.timedelta(hours=9))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 TYPES = {"1": "tansho", "2": "fukusho", "4": "umaren", "5": "wide", "6": "umatan", "7": "sanrenpuku", "8": "sanrentan"}
-LABELS = [("m60", -60), ("m30", -30), ("m15", -15), ("m5", -5), ("m2", -2), ("final", 12)]
+LABELS = [("m60", -60), ("m30", -30), ("m20", -20), ("m15", -15), ("m10", -10), ("m7", -7), ("m5", -5), ("m3", -3), ("m2", -2), ("final", 12)]
+LIGHT = {"m20", "m10", "m7", "m3"}   # 単勝・複勝だけの軽い記録
 LATE_OK = 3 * 60            # 予定時刻から3分以内なら取得する
 RUN_LIMIT = 5 * 3600 + 30 * 60  # 1回の実行の上限（GitHubは6時間まで）
 START = time.time()
@@ -100,6 +101,7 @@ def main():
         t0 = now(); files = {}
         ref = f"https://race.netkeiba.com/odds/index.html?race_id={rid}"
         for t, name in TYPES.items():
+            if label in LIGHT and t not in ("1", "2"): continue
             s, b = fetch(odds_url(rid, t), ref); files[f"{name}.json"] = b
         if label == "final":
             s, b = fetch(f"https://race.netkeiba.com/race/result.html?race_id={rid}"); files["result.html"] = b
