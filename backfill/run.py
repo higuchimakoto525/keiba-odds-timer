@@ -26,6 +26,7 @@ def push(date):
             sh("git", "reset", "-q", "--mixed", "origin/main")
             # 他の実行で _done.json が進んでいたら合わせる
             remote = set(json.loads(sh("git", "show", "origin/main:bk/_done.json") or b"[]")) if subprocess.run(["git", "cat-file", "-e", "origin/main:bk/_done.json"]).returncode == 0 else set()
+            os.makedirs("bk", exist_ok=True)
             json.dump(sorted(remote | done_list() | {date}), open("bk/_done.json", "w"))
             sh("git", "add", "bk")
             if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
