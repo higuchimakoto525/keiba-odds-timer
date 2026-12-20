@@ -65,12 +65,17 @@ def store(date, rid, label, files):
     d = f"data/{date}"; os.makedirs(d, exist_ok=True)
     open(f"{d}/{rid}_{label}.key", "wb").write(ek)
     open(f"{d}/{rid}_{label}.bin", "wb").write(enc)
-    for i in range(5):
+    for i in range(6):
         try:
-            sh("git", "add", d); sh("git", "commit", "-q", "-m", f"{rid} {label}")
-            sh("git", "pull", "-q", "--rebase", "origin", "main"); sh("git", "push", "-q", "origin", "HEAD:main"); return
+            subprocess.run(["git", "rebase", "--abort"], capture_output=True)
+            sh("git", "fetch", "-q", "origin", "main")
+            sh("git", "reset", "-q", "--mixed", "origin/main")   # 作業ファイルは残したまま最新に合わせる
+            sh("git", "add", "data")
+            if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0: return
+            sh("git", "commit", "-q", "-m", f"{rid} {label}")
+            sh("git", "push", "-q", "origin", "HEAD:main"); return
         except subprocess.CalledProcessError as e:
-            print("push retry", e.stderr[-200:], flush=True); time.sleep(5)
+            print("push retry", (e.stderr or b"")[-200:], flush=True); time.sleep(3)
 
 
 def main():
