@@ -1,0 +1,28 @@
+name: backfill
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '33 */6 * * *'   # 予備：止まっていても6時間ごとに再開
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: backfill
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Collect
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "backfill-bot"
+          git config user.email "backfill-bot@users.noreply.github.com"
+          python3 -u backfill/run.py
