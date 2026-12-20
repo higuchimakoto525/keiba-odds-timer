@@ -8,7 +8,7 @@ import datetime as dt, gzip, io, json, os, re, subprocess, sys, tarfile, time, u
 JST = dt.timezone(dt.timedelta(hours=9))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 TYPES = {"1": "tansho", "2": "fukusho", "4": "umaren", "5": "wide", "6": "umatan", "7": "sanrenpuku", "8": "sanrentan"}
-LABELS = [("m15", -15), ("m5", -5), ("m2", -2), ("final", 12)]
+LABELS = [("m60", -60), ("m30", -30), ("m15", -15), ("m5", -5), ("m2", -2), ("final", 12)]
 LATE_OK = 3 * 60            # 予定時刻から3分以内なら取得する
 RUN_LIMIT = 5 * 3600 + 30 * 60  # 1回の実行の上限（GitHubは6時間まで）
 START = time.time()
