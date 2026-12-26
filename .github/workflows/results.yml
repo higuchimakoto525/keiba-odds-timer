@@ -1,0 +1,30 @@
+name: results refetch
+
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '日付 YYYYMMDD（空なら今日）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: results
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refetch results
+        env:
+          DATE: ${{ github.event.inputs.date }}
+        run: |
+          git config user.name "timer-bot"
+          git config user.email "timer-bot@users.noreply.github.com"
+          python3 -u results.py
