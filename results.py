@@ -39,6 +39,10 @@ def main():
         if os.path.exists(f"res/{date}/{rid}.bin"): continue
         s, b = timer.fetch(f"https://race.netkeiba.com/race/result.html?race_id={rid}")
         if s != 200 or len(b) < 2000: print("skip", rid, s, len(b), flush=True); continue
+        # 確定前のページ（着順なし・払戻がぼかし）は保存しない。保存すると「ファイルあり」で二度と取り直さないため
+        _t = b.decode("utf-8", "ignore")
+        if _t.count("HorseList") < 4 or "Bokashi" in _t or " Blur" in _t:
+            print("wait", rid, "not final yet", flush=True); continue
         t0 = timer.now()
         files = {"result.html": b, "meta.json": (
             '{"rid": "%s", "label": "res", "fetched": "%s"}' % (rid, t0.isoformat())).encode()}
