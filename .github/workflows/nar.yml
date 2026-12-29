@@ -1,0 +1,32 @@
+name: nar one race
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'nar_probe.py または nar_timer.py'
+        required: true
+        default: 'nar_probe.py'
+      race_id:
+        description: 'NAR race_id'
+        required: false
+        default: '202644122909'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nar
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run
+        run: |
+          git config user.name "timer-bot"
+          git config user.email "timer-bot@users.noreply.github.com"
+          python3 -u ${{ github.event.inputs.script }} ${{ github.event.inputs.race_id }}
